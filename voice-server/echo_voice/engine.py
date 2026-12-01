@@ -9,6 +9,18 @@ import numpy as np
 log = logging.getLogger("echo_voice")
 
 
+class CloningUnavailable(RuntimeError):
+    """The model loaded, but its voice-cloning weights are not available to this machine."""
+
+
+HF_GATE_HELP = (
+    "Voice cloning needs Kyutai's gated Pocket TTS weights. On the PC: accept the terms at "
+    "https://huggingface.co/kyutai/pocket-tts with your Hugging Face account, then run "
+    "`~/.local/share/echo-voice/venv/bin/hf auth login` and restart the server "
+    "(systemctl --user restart echo-voice)."
+)
+
+
 class Engine(Protocol):
     """What the server needs from a voice model. Tests use a fake; production uses Pocket TTS."""
 
@@ -58,7 +70,13 @@ class PocketTTSEngine:
     def enroll(self, reference_wav: Path, state_out: Path) -> None:
         from pocket_tts import export_model_state
 
-        state = self._model.get_state_for_audio_prompt(str(reference_wav))
+        try:
+            state = self._model.get_state_for_audio_prompt(str(reference_wav))
+        except ValueError as e:
+            # pocket-tts raises ValueError when the gated cloning weights couldn't be downloaded.
+            if "voice cloning" in str(e).lower():
+                raise CloningUnavailable(HF_GATE_HELP) from e
+            raise
         export_model_state(state, str(state_out))
         self._voice = state
 

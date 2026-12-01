@@ -86,6 +86,17 @@ generated content as genuine recordings of real people" **(README)**. Echo
 clones only the owner's own voice, requires a consent confirmation at
 enrolment, and labels exports as synthetic in their file names.
 
+**Found by CI against the real library (2026-12-01):** Pocket TTS's
+**voice-cloning weights are gated on Hugging Face.**
+- The ungated base model loads and speaks with the built-in voices.
+- `get_state_for_audio_prompt(<wav>)` raises "We could not download the
+  weights for the model with voice cloning … go to
+  https://huggingface.co/kyutai/pocket-tts and accept the terms, then make sure
+  you're logged in locally with `uvx hf auth login`."
+- Those terms have **not been read** for this doc, because huggingface.co is
+  unreachable from the build environment. The owner must read and accept them
+  personally before enrolling. `install.sh` walks through the login.
+
 **Still to verify on the owner's PC:**
 - Real-time factor on the 5600U. The README's ~2.3–2.5x RTF figure is for a
   4-vCPU cloud VM.

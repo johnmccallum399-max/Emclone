@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 
 from .audio import AudioError, chunk_text, reference_duration, to_wav
 from .config import Settings
-from .engine import Engine
+from .engine import CloningUnavailable, Engine
 
 log = logging.getLogger("echo_voice")
 
@@ -157,6 +157,8 @@ def create_app(engine: Engine, settings: Settings, load_in_background: bool = Tr
             return {"voice": service.enroll(data, name.strip()[:100] or "My voice")}
         except AudioError as e:
             raise HTTPException(400, str(e)) from e
+        except CloningUnavailable as e:
+            raise HTTPException(503, str(e)) from e
 
     @app.delete("/voice", dependencies=[Depends(authorize)], status_code=204)
     def forget() -> Response:

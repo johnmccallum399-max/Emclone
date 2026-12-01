@@ -43,7 +43,11 @@ jobs:
       - name: Confirm no CUDA wheels were pulled in
         run: |
           if pip list 2>/dev/null | grep -i '^nvidia-'; then echo "CUDA wheels installed"; exit 1; fi
-      - name: Smoke test (enrol + speak with the real model)
+      - name: Smoke test (real model; cloning only if HF_TOKEN secret is set)
+        env:
+          # Optional repo secret: a Hugging Face read token from an account that has
+          # accepted the terms at huggingface.co/kyutai/pocket-tts (cloning weights are gated).
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: python smoke_real_model.py
       - name: Installer syntax
         run: bash -n install.sh

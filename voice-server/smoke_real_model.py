@@ -1,14 +1,19 @@
 """End-to-end smoke test against the REAL Pocket TTS model on CPU (run in CI).
 
-Makes a reference clip with one of Pocket TTS's built-in voices, enrols it
-through the server exactly as Echo does, then speaks through /speak and checks
-the WAV. Prints load time and real-time factor for the runner's CPU.
+Always: loads the model and synthesizes with a built-in voice (ungated).
+Voice cloning uses Kyutai's *gated* weights (accept the terms at
+huggingface.co/kyutai/pocket-tts, then log in). So:
+  - with HF_TOKEN set (an account that accepted the terms): enrols a clone
+    through the server exactly as Echo does, speaks through /speak, restarts;
+  - without it: checks the server answers enrolment with the actionable 503
+    instead of crashing, and reports the cloning test as SKIPPED.
 
     python smoke_real_model.py
 """
 from __future__ import annotations
 
 import io
+import os
 import tempfile
 import time
 import wave
@@ -54,6 +59,12 @@ def main() -> None:
 
             res = client.put("/voice", headers=AUTH, files={"audio": ("ref.wav", reference, "audio/wav")},
                              data={"consent": "true", "name": "smoke"})
+            if not os.environ.get("HF_TOKEN"):
+                assert res.status_code == 503, res.text
+                assert "huggingface.co/kyutai/pocket-tts" in res.json()["detail"], res.text
+                print("gated-weights path: server returned the actionable 503 as expected")
+                print("SKIPPED: voice cloning (no HF_TOKEN secret with accepted Pocket TTS terms)")
+                return
             assert res.status_code == 200, res.text
             assert (data_dir / "voice.safetensors").exists()
 

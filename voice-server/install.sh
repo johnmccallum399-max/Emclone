@@ -34,6 +34,22 @@ say "Installing the server and Pocket TTS (CPU build of PyTorch; a few hundred M
   --extra-index-url https://download.pytorch.org/whl/cpu \
   "$SRC_DIR[model]"
 
+# Voice cloning uses Kyutai's gated weights: the Hugging Face account must have
+# accepted the terms at https://huggingface.co/kyutai/pocket-tts, and this PC
+# must be logged in. The token is cached in ~/.cache/huggingface, which the
+# user service reads.
+if [ -z "${HF_TOKEN:-}" ] && ! "$VENV/bin/hf" auth whoami >/dev/null 2>&1; then
+  say "Hugging Face login (needed once for voice cloning)"
+  echo "1. Sign in at https://huggingface.co and open https://huggingface.co/kyutai/pocket-tts"
+  echo "   Read Kyutai's terms there and accept them if you agree."
+  echo "2. Create a READ token at https://huggingface.co/settings/tokens"
+  if [ -t 0 ]; then
+    "$VENV/bin/hf" auth login || echo "Login skipped; run it later: $VENV/bin/hf auth login"
+  else
+    echo "Then run:  $VENV/bin/hf auth login"
+  fi
+fi
+
 if [ ! -s "$DATA_DIR/token" ]; then
   say "Generating an access token"
   ( umask 077; "$VENV/bin/echo-voice-server" --new-token > "$DATA_DIR/token" )

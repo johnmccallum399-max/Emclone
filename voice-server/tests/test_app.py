@@ -16,13 +16,17 @@ TOKEN = "t" * 32
 AUTH = {"Authorization": f"Bearer {TOKEN}"}
 
 
+from echo_voice.engine import CloningUnavailable
+
+
 class FakeEngine:
     """Records calls; 'speaks' 0.1s of a constant tone per character-bucket."""
 
     sample_rate = 24000
 
-    def __init__(self, fail_load: bool = False) -> None:
+    def __init__(self, fail_load: bool = False, cloning: bool = True) -> None:
         self.fail_load = fail_load
+        self.cloning = cloning
         self.loaded = False
         self.voice: str | None = None
         self.spoken: list[str] = []
@@ -34,6 +38,8 @@ class FakeEngine:
 
     def enroll(self, reference_wav: Path, state_out: Path) -> None:
         assert reference_wav.exists()
+        if not self.cloning:
+            raise CloningUnavailable("accept the terms at huggingface.co/kyutai/pocket-tts")
         state_out.write_bytes(b"state:" + reference_wav.read_bytes()[:16])
         self.voice = "enrolled"
 
@@ -144,6 +150,15 @@ def test_model_load_failure_is_reported_not_crashed(tmp_path):
     status = client.get("/status", headers=AUTH).json()
     assert status["model"] == "error" and "no weights" in status["modelError"]
     assert client.post("/speak", headers=AUTH, json={"text": "hi"}).status_code == 503
+
+
+def test_gated_cloning_weights_give_actionable_503_and_leave_no_voice(tmp_path):
+    client, engine = make(tmp_path, FakeEngine(cloning=False))
+    res = enroll(client)
+    assert res.status_code == 503
+    assert "huggingface.co/kyutai/pocket-tts" in res.json()["detail"]
+    assert client.get("/status", headers=AUTH).json()["voice"] is None
+    assert not (tmp_path / "reference.wav").exists() and not (tmp_path / "reference.upload.wav").exists()
 
 
 def test_text_limits(tmp_path):

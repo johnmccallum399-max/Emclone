@@ -26,6 +26,18 @@ The script:
 At the end it prints the URL and token to enter in Echo. The first start
 downloads the model weights from Hugging Face.
 
+**One-time Hugging Face step (required for cloning).** Kyutai gates the
+voice-cloning weights:
+
+1. Make a free account at <https://huggingface.co>.
+2. Open <https://huggingface.co/kyutai/pocket-tts>, **read the terms** and
+   accept them if you agree.
+3. Create a *read* token at <https://huggingface.co/settings/tokens>.
+4. `install.sh` then runs `hf auth login` for you.
+
+Without this, the server still runs, but enrolling a voice returns a 503 that
+says exactly this.
+
 To reach the PC from your phone anywhere, install
 [Tailscale](https://tailscale.com) on both devices and sign in to the same
 account. Echo then uses the PC's Tailscale address, `100.x.y.z`. Every
