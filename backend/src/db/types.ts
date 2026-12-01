@@ -43,6 +43,13 @@ export interface UserSettings {
   voiceMode: string;
 }
 
+/** The owner's ElevenLabs voice clone, used to speak replies in their own voice. */
+export interface VoiceClone {
+  voiceId: string;
+  name: string;
+  createdAt: string;
+}
+
 export interface NewMessageInput {
   conversationId: number;
   role: MessageRole;
@@ -185,6 +192,11 @@ export interface DatabaseAdapter {
   setPersona(userId: number, persona: PersonaConfig): Promise<void>;
   setToolPermission(userId: number, tool: string, enabled: boolean): Promise<void>;
   setVoiceMode(userId: number, mode: string): Promise<void>;
+
+  // Voice clone (at most one per user)
+  getVoiceClone(userId: number): Promise<VoiceClone | null>;
+  setVoiceClone(userId: number, voiceId: string, name: string): Promise<VoiceClone>;
+  deleteVoiceClone(userId: number): Promise<void>;
 
   // Orchestration hub: agents
   createHubAgent(input: NewHubAgentInput): Promise<HubAgent>;

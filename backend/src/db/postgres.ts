@@ -16,6 +16,7 @@ import type {
   NewMessageInput,
   User,
   UserSettings,
+  VoiceClone,
 } from "./types.js";
 
 const SCHEMA = `
@@ -64,6 +65,13 @@ CREATE TABLE IF NOT EXISTS user_settings (
   user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   persona TEXT,
   voice_mode TEXT NOT NULL DEFAULT 'native'
+);
+
+CREATE TABLE IF NOT EXISTS voice_clones (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  voice_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS hub_agents (
@@ -313,6 +321,33 @@ export class PostgresAdapter implements DatabaseAdapter {
        ON CONFLICT (user_id) DO UPDATE SET voice_mode = EXCLUDED.voice_mode`,
       [userId, mode]
     );
+  }
+
+  // ---- Voice clone --------------------------------------------------------
+
+  async getVoiceClone(userId: number): Promise<VoiceClone | null> {
+    const result = await this.pool.query(
+      "SELECT voice_id, name, created_at FROM voice_clones WHERE user_id = $1",
+      [userId]
+    );
+    const row = result.rows[0];
+    return row
+      ? { voiceId: row.voice_id, name: row.name, createdAt: this.toIso(row.created_at) }
+      : null;
+  }
+
+  async setVoiceClone(userId: number, voiceId: string, name: string): Promise<VoiceClone> {
+    await this.pool.query(
+      `INSERT INTO voice_clones (user_id, voice_id, name) VALUES ($1, $2, $3)
+       ON CONFLICT (user_id) DO UPDATE SET voice_id = EXCLUDED.voice_id, name = EXCLUDED.name,
+         created_at = now()`,
+      [userId, voiceId, name]
+    );
+    return (await this.getVoiceClone(userId))!;
+  }
+
+  async deleteVoiceClone(userId: number): Promise<void> {
+    await this.pool.query("DELETE FROM voice_clones WHERE user_id = $1", [userId]);
   }
 
   // ---- Hub agents ---------------------------------------------------------

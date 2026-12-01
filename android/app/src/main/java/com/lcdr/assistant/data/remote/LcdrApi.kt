@@ -1,6 +1,7 @@
 package com.lcdr.assistant.data.remote
 
 import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -42,4 +43,13 @@ interface LcdrApi {
     @POST("api/voice/realtime-session") suspend fun realtimeSession(): RealtimeSessionDto
     @Multipart @POST("api/voice/transcribe") suspend fun transcribe(@Part audio: MultipartBody.Part): TranscribeResponse
     @POST("api/voice/speak") suspend fun speak(@Body body: SpeakRequest): ResponseBody
+
+    @GET("api/voice/clone") suspend fun voiceClone(): VoiceCloneStatus
+    @Multipart @POST("api/voice/clone")
+    suspend fun createVoiceClone(
+        @Part samples: List<MultipartBody.Part>,
+        @Part("name") name: RequestBody,
+        @Part("consent") consent: RequestBody,
+    ): VoiceCloneResponse
+    @DELETE("api/voice/clone") suspend fun deleteVoiceClone()
 }

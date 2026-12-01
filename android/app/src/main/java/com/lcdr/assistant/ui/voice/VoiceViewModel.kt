@@ -164,13 +164,26 @@ class VoiceViewModel @Inject constructor(
                 transcript += Transcript("assistant", reply)
                 if (settings.current.speakReplies) {
                     phase = VoicePhase.SPEAKING
-                    if (mode == VoiceMode.PIPELINE) {
-                        runCatching { pipeline.speak(reply) }.onFailure { if (it is CancellationException) throw it; speechOut.speak(reply) }
-                    } else {
-                        speechOut.speak(reply)
-                    }
+                    speakReply(reply)
                 }
             }
+        }
+    }
+
+    /**
+     * "Speak in my voice" overrides the mode's voice; if the clone or backend
+     * TTS fails (offline, quota), fall back to the on-device voice so a reply
+     * is never silently dropped.
+     */
+    private suspend fun speakReply(reply: String) {
+        val backendVoice = settings.current.speakInMyVoice || mode == VoiceMode.PIPELINE
+        if (!backendVoice) return speechOut.speak(reply)
+        try {
+            pipeline.speak(reply, inMyVoice = settings.current.speakInMyVoice)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            speechOut.speak(reply)
         }
     }
 

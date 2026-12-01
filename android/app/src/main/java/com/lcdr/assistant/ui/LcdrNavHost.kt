@@ -37,6 +37,7 @@ import com.lcdr.assistant.ui.login.LoginScreen
 import com.lcdr.assistant.ui.memory.MemoryScreen
 import com.lcdr.assistant.ui.settings.ActionHistoryScreen
 import com.lcdr.assistant.ui.settings.SettingsScreen
+import com.lcdr.assistant.ui.settings.VoiceCloneScreen
 import com.lcdr.assistant.ui.voice.VoiceScreen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -54,6 +55,7 @@ object Routes {
     const val MEMORY = "memory"
     const val SETTINGS = "settings"
     const val HISTORY = "settings/history"
+    const val VOICE_CLONE = "settings/voice-clone"
     const val DEVICE = "device"
     fun chat(conversationId: Long? = null) = if (conversationId == null) "chat" else "chat?c=$conversationId"
 }
@@ -99,7 +101,8 @@ fun LcdrNavHost(entryIntents: MutableStateFlow<Intent?>, root: RootViewModel = h
             if (showBar) NavigationBar {
                 tabs.forEach { tab ->
                     NavigationBarItem(
-                        selected = currentRoute == tab.route || (tab.route == Routes.SETTINGS && currentRoute == Routes.HISTORY),
+                        selected = currentRoute == tab.route ||
+                            (tab.route == Routes.SETTINGS && currentRoute?.startsWith("settings/") == true),
                         onClick = {
                             nav.navigate(tab.target) {
                                 popUpTo(nav.graph.findStartDestination().id) { saveState = true }
@@ -122,7 +125,13 @@ fun LcdrNavHost(entryIntents: MutableStateFlow<Intent?>, root: RootViewModel = h
             composable(Routes.VOICE) { VoiceScreen(onClose = { nav.popBackStack() }) }
             composable(Routes.HUB) { HubScreen() }
             composable(Routes.MEMORY) { MemoryScreen() }
-            composable(Routes.SETTINGS) { SettingsScreen(onActionHistory = { nav.navigate(Routes.HISTORY) }) }
+            composable(Routes.SETTINGS) {
+                SettingsScreen(
+                    onActionHistory = { nav.navigate(Routes.HISTORY) },
+                    onMyVoice = { nav.navigate(Routes.VOICE_CLONE) },
+                )
+            }
+            composable(Routes.VOICE_CLONE) { VoiceCloneScreen(onBack = { nav.popBackStack() }) }
             composable(Routes.HISTORY) { ActionHistoryScreen(onBack = { nav.popBackStack() }) }
             composable(Routes.DEVICE) {
                 DeviceScreen(

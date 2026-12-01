@@ -35,6 +35,11 @@ const envSchema = z.object({
   HUB_CLI_TIMEOUT_MS: z.coerce.number().int().positive().default(300000),
 
   TAVILY_API_KEY: z.string().optional(),
+
+  // Voice cloning (owner's own voice) via ElevenLabs. Optional: without a key
+  // the clone endpoints report "unavailable" and speech falls back to OpenAI TTS.
+  ELEVENLABS_API_KEY: z.string().optional(),
+  ELEVENLABS_TTS_MODEL: z.string().default("eleven_multilingual_v2"),
   PLACEHOLDER_API_URL: z.string().optional(),
 
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60000),

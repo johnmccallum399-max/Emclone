@@ -122,4 +122,10 @@ import kotlinx.serialization.json.JsonObject
 
 @Serializable data class RealtimeSessionDto(val clientSecret: String, val model: String, val expiresAt: Long? = null)
 @Serializable data class TranscribeResponse(val text: String)
-@Serializable data class SpeakRequest(val text: String)
+/** voice = "clone" speaks in the owner's voice clone; null uses the backend's default voice. */
+@Serializable data class SpeakRequest(val text: String, val voice: String? = null)
+
+@Serializable data class VoiceCloneDto(val voiceId: String, val name: String, val createdAt: String = "")
+/** available = the backend has an ElevenLabs key configured. */
+@Serializable data class VoiceCloneStatus(val available: Boolean, val clone: VoiceCloneDto? = null)
+@Serializable data class VoiceCloneResponse(val clone: VoiceCloneDto)

@@ -30,6 +30,9 @@ services:
         sync: false
       - key: OPENAI_API_KEY
         sync: false
+      # Optional: enables the Android app's "speak in my voice" (ElevenLabs voice clone)
+      - key: ELEVENLABS_API_KEY
+        sync: false
       # Set to your deployed frontend URL, e.g. https://your-app.vercel.app
       - key: CORS_ORIGIN
         sync: false
