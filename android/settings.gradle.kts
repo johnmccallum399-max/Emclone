@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "LCDR"
 include(":app")
+include(":echo")
