@@ -62,7 +62,7 @@ class MainActivity : ComponentActivity() {
                     val modifier = Modifier.padding(padding)
                     when (Tab.entries[tab]) {
                         Tab.TALK -> TalkScreen(modifier)
-                        Tab.READ -> ReadScreen(modifier, sharedText) { sharedText = null }
+                        Tab.READ -> ReadScreen(modifier, sharedText, onSharedConsumed = { sharedText = null })
                         Tab.VOICE -> VoiceScreen(modifier)
                         Tab.SETTINGS -> SettingsScreen(modifier)
                     }
