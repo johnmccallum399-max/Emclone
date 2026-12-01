@@ -75,17 +75,23 @@ class PipelineVoice @Inject constructor(
         return api.transcribe(part).text.trim()
     }
 
-    suspend fun speak(text: String) {
+    /** Speaks via backend TTS; [inMyVoice] uses the owner's voice clone instead of the default voice. */
+    suspend fun speak(text: String, inMyVoice: Boolean = false) {
         if (text.isBlank()) return
         val mp3 = File(context.cacheDir, "reply.mp3")
         withContext(Dispatchers.IO) {
-            api.speak(SpeakRequest(text.take(4000))).byteStream().use { input -> mp3.outputStream().use { input.copyTo(it) } }
+            api.speak(SpeakRequest(text.take(4000), voice = if (inMyVoice) "clone" else null))
+                .byteStream().use { input -> mp3.outputStream().use { input.copyTo(it) } }
         }
+        playFile(mp3)
+    }
+
+    suspend fun playFile(file: File) {
         withContext(Dispatchers.Main) {
             val player = MediaPlayer()
             try {
                 suspendCancellableCoroutine { cont ->
-                    player.setDataSource(mp3.absolutePath)
+                    player.setDataSource(file.absolutePath)
                     player.setOnCompletionListener { if (cont.isActive) cont.resume(Unit) }
                     player.setOnErrorListener { _, _, _ -> if (cont.isActive) cont.resume(Unit); true }
                     cont.invokeOnCancellation { runCatching { player.stop() } }

@@ -96,6 +96,24 @@ It is built from three layers:
 While a voice session runs, a foreground service shows a persistent
 notification with a Stop action.
 
+### My voice (voice clone)
+
+Settings → **My voice** clones your own voice with ElevenLabs Instant Voice
+Cloning, so LCDR's spoken replies come out in it:
+
+1. The backend needs `ELEVENLABS_API_KEY` set. Instant Voice Cloning
+   requires a paid ElevenLabs plan (Starter or above).
+2. Read the four passages aloud somewhere quiet. You need at least 30
+   seconds of speech; a minute or more sounds noticeably better.
+3. Confirm it's your own voice, then tap **Create my voice**. The
+   recordings are uploaded once and deleted from the phone afterwards.
+
+"Speak replies in my voice" then applies in the On-device and Pipeline
+modes. If the clone can't be reached (offline, quota), LCDR falls back to
+the phone's own voice. Realtime mode generates audio inside OpenAI's live
+session, so it can't use the clone. **Delete** removes the voice from
+ElevenLabs as well as from LCDR.
+
 ## Entry points
 
 - **Quick Settings tile "Ask LCDR".** Edit your Quick Settings panel, drag the

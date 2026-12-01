@@ -48,7 +48,7 @@ import com.lcdr.assistant.tools.ToolRisk
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(onActionHistory: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
+fun SettingsScreen(onActionHistory: () -> Unit, onMyVoice: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
     val s by vm.settings.collectAsStateWithLifecycle()
     var pickingTime by remember { mutableStateOf(false) }
 
@@ -86,6 +86,14 @@ fun SettingsScreen(onActionHistory: () -> Unit, vm: SettingsViewModel = hiltView
                 }
             }
             Toggle("Speak replies aloud", s.speakReplies) { v -> vm.update { it.copy(speakReplies = v) } }
+            ListItem(
+                headlineContent = { Text("My voice") },
+                supportingContent = {
+                    Text(if (s.speakInMyVoice) "LCDR speaks in your cloned voice" else "Clone your voice so LCDR speaks as you")
+                },
+                trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
+                modifier = Modifier.clickable(onClick = onMyVoice),
+            )
 
             Section("Device context sent with each message")
             Toggle("Time", s.context.time) { v -> vm.update { it.copy(context = it.context.copy(time = v)) } }

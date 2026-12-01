@@ -34,6 +34,8 @@ data class AppSettings(
     val ownerName: String = "",
     val voiceMode: VoiceMode = VoiceMode.ON_DEVICE,
     val speakReplies: Boolean = true,
+    /** Speak replies with the owner's voice clone (backend ElevenLabs) instead of the mode's own voice. */
+    val speakInMyVoice: Boolean = false,
     val disabledTools: Set<String> = emptySet(),
     val context: ContextToggles = ContextToggles(),
     val biometricLock: Boolean = false,
@@ -75,6 +77,7 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
             voiceMode = prefs.getString("voiceMode", null)
                 ?.let { runCatching { VoiceMode.valueOf(it) }.getOrNull() } ?: d.voiceMode,
             speakReplies = prefs.getBoolean("speakReplies", d.speakReplies),
+            speakInMyVoice = prefs.getBoolean("speakInMyVoice", false),
             disabledTools = prefs.getStringSet("disabledTools", null)?.toSet() ?: emptySet(),
             context = ContextToggles(
                 time = prefs.getBoolean("ctx.time", d.context.time),
@@ -96,6 +99,7 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
         putString("ownerName", s.ownerName)
         putString("voiceMode", s.voiceMode.name)
         putBoolean("speakReplies", s.speakReplies)
+        putBoolean("speakInMyVoice", s.speakInMyVoice)
         putStringSet("disabledTools", s.disabledTools)
         putBoolean("ctx.time", s.context.time)
         putBoolean("ctx.battery", s.context.battery)
