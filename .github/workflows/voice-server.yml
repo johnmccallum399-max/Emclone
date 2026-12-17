@@ -1,0 +1,53 @@
+name: Voice server
+
+on:
+  push:
+    paths:
+      - "voice-server/**"
+      - ".github/workflows/voice-server.yml"
+  pull_request:
+    paths:
+      - "voice-server/**"
+      - ".github/workflows/voice-server.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: voice-server
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e '.[dev]'
+      - run: pytest -q
+
+  # The real model on a CPU runner: what install.sh installs, end to end.
+  real-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install with CPU-only PyTorch (as install.sh does)
+        run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -e '.[model,dev]'
+      - name: Confirm no CUDA wheels were pulled in
+        run: |
+          if pip list 2>/dev/null | grep -i '^nvidia-'; then echo "CUDA wheels installed"; exit 1; fi
+      - name: Smoke test (real model; cloning only if HF_TOKEN secret is set)
+        env:
+          # Optional repo secret: a Hugging Face read token from an account that has
+          # accepted the terms at huggingface.co/kyutai/pocket-tts (cloning weights are gated).
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python smoke_real_model.py
+      - name: Installer syntax
+        run: bash -n install.sh
